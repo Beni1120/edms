@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ooJBoo DMS</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --bg-main: #f8fafc;
+            --bg-panel: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; background-color: var(--bg-main); color: var(--text-dark); }
+        
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 9999;
+        }
+        .login-box { background: var(--bg-panel); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; width: 300px; }
+        .login-box h2 { margin-top: 0; color: var(--primary); margin-bottom: 25px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; font-size: 1em; }
+        .login-box button { width: 100%; padding: 12px; font-size: 1.1em; }
+
+        #top-pane { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; }
+        .brand-container { display: flex; align-items: center; gap: 20px; }
+        .brand-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; margin: 0; color: #38bdf8; }
+        #search-box { display: flex; gap: 10px; }
+        #search-box input { padding: 8px 12px; border-radius: 6px; border: none; outline: none; width: 200px; }
+        .top-right { display: flex; align-items: center; gap: 15px; }
+        #metadata-display { font-size: 1rem; color: #cbd5e1; }
+        #metadata-display b { color: #ffffff; }
+        button { background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        button:hover { background: var(--primary-hover); }
+        .btn-outline { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+
+        #main-container { display: flex; flex: 1; overflow: hidden; }
+        
+        #left-pane { width: 280px; background: var(--bg-panel); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; box-shadow: 2px 0 5px rgba(0,0,0,0.02); }
+        .folder { font-weight: 600; margin-top: 10px; color: var(--text-dark); cursor: pointer; padding: 10px; border-radius: 6px; transition: background 0.2s; border: 1px solid transparent; }
+        .folder:hover { background: #f1f5f9; border-color: var(--border); }
+        .folder-id { font-size: 0.75em; color: var(--text-muted); font-weight: normal; float: right; margin-top: 2px; }
+        .file-container { display: none; padding-left: 15px; margin-top: 5px; border-left: 2px solid #e0e7ff; margin-left: 14px; }
+        .file-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 6px; }
+        .file-row:hover { background: #f8fafc; }
+        .file { cursor: pointer; color: var(--primary); text-decoration: none; font-size: 0.95em; flex: 1; }
+        .file:hover { text-decoration: underline; }
+        .delete-btn { cursor: pointer; font-size: 1.1em; opacity: 0.5; transition: all 0.2s; background: none; padding: 0; color: var(--danger); }
+        .delete-btn:hover { opacity: 1; transform: scale(1.1); background: none; }
+        
+        #middle-pane { flex: 1; padding: 20px; background: var(--bg-main); display: flex; flex-direction: column; }
+        #viewer-header { display: none; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid var(--border); margin-bottom: 15px; }
+        #viewer-title { margin: 0; color: var(--text-dark); font-weight: 600; border: none; padding: 0; }
+        #viewer-metadata { font-size: 0.95em; color: var(--text-muted); background: #f1f5f9; padding: 6px 16px; border-radius: 20px; font-weight: 500; border: 1px solid var(--border); }
+        #viewer-metadata b { color: var(--primary); }
+        iframe { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-panel); box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: none; }
+        #welcome-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-panel); border: 2px dashed var(--border); border-radius: 8px; color: var(--text-muted); text-align: center; }
+        .profile-card { background: var(--bg-main); padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid var(--border); text-align: left; min-width: 300px; color: var(--text-dark); }
+        .profile-card h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #e0e7ff; padding-bottom: 10px; margin-bottom: 20px;}
+        .profile-card p { font-size: 1.1em; margin: 12px 0; display: flex; justify-content: space-between; }
+        .profile-card b { color: var(--text-muted); margin-right: 20px; }
+        
+        #right-pane { display: none; width: 320px; background: var(--bg-panel); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+        #right-pane h3 { margin-top: 0; color: var(--text-dark); border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: inline-block; }
+        .admin-box { background: var(--bg-main); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .admin-box h4 { margin-top: 0; margin-bottom: 12px; color: var(--text-dark); font-size: 0.95em; text-transform: uppercase; letter-spacing: 0.5px; }
+        .admin-box input { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; }
+        .admin-box input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .admin-box button { width: 100%; padding: 10px; font-size: 0.95em; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: var(--danger-hover); }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>ooJBoo Secured Area</h2>
+            <input type="text" id="loginUser" placeholder="Username" autocomplete="off" onkeypress="if(event.key === 'Enter') performLogin()">
+            <input type="password" id="loginPass" placeholder="Password" onkeypress="if(event.key === 'Enter') performLogin()">
+            <button onclick="performLogin()">Login</button>
+        </div>
+    </div>
+
+    <div id="top-pane">
+        <div class="brand-container">
+            <h1 class="brand-title">ooJBoo DMS</h1>
+            <div id="search-box">
+                <!-- NEW: onkeypress added for Enter key -->
+                <input type="text" id="userIdInput" placeholder="Enter 8-digit ID" maxlength="8" onkeypress="if(event.key === 'Enter') loadUser()">
+                <button onclick="loadUser()">Search</button>
+            </div>
+        </div>
+        <div class="top-right">
+            <div id="metadata-display">Name: -- | Age: -- | City: --</div>
+            <button class="btn-outline" onclick="toggleAdmin()">⚙️ Admin Dashboard</button>
+            <button class="btn-outline" style="border-color: #ef4444;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div id="main-container">
+        <div id="left-pane" id="folder-list"><i style="color: var(--text-muted);">Search an ID to view folders.</i></div>
+        
+        <div id="middle-pane">
+            <div id="viewer-header">
+                <h3 id="viewer-title"></h3>
+                <div id="viewer-metadata"></div>
+            </div>
+            <iframe id="file-viewer" src=""></iframe>
+            <div id="welcome-screen">
+                <h2>Welcome to ooJBoo DMS</h2>
+                <p>Please search for a user ID to view their profile and documents.</p>
+            </div>
+        </div>
+
+        <div id="right-pane">
+            <h3>Administration</h3>
+            <div class="admin-box">
+                <h4>1. Add New User</h4>
+                <input type="text" id="addUserId" placeholder="8-Digit ID" maxlength="8">
+                <input type="text" id="addUserName" placeholder="Full Name">
+                <input type="number" id="addUserAge" placeholder="Age">
+                <input type="text" id="addUserCity" placeholder="City">
+                <button onclick="addUser()">Create User</button>
+            </div>
+            <div class="admin-box">
+                <h4>2. Add Folder</h4>
+                <input type="text" id="addFolderUserId" placeholder="User ID" maxlength="8">
+                <input type="text" id="addFolderName" placeholder="Folder Name">
+                <button onclick="addFolder()">Create Folder</button>
+            </div>
+            <div class="admin-box">
+                <h4>3. Upload File</h4>
+                <input type="text" id="uploadUserId" placeholder="User ID" maxlength="8">
+                <input type="number" id="uploadFolderId" placeholder="Folder ID">
+                <input type="file" id="uploadFile">
+                <button onclick="uploadFile()">Upload File</button>
+            </div>
+            <div class="admin-box" style="border-color: #fca5a5;">
+                <h4 style="color: var(--danger);">4. Delete Folder</h4>
+                <input type="number" id="deleteFolderId" placeholder="Folder ID">
+                <button class="btn-danger" onclick="deleteFolder()">Delete Folder</button>
+            </div>
+            <div class="admin-box" style="border-color: #fca5a5;">
+                <h4 style="color: var(--danger);">5. Delete User</h4>
+                <input type="text" id="deleteUserId" placeholder="8-Digit ID" maxlength="8">
+                <button class="btn-danger" onclick="deleteUser()">Delete Entire User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeUser = { id: '--', name: '--', age: '--', city: '--' };
+
+        // --- NEW: Load saved state on refresh ---
+        window.onload = () => {
+            const token = localStorage.getItem('jwt');
+            if (token) {
+                document.getElementById('login-screen').style.display = 'none';
+                const lastSearchedId = sessionStorage.getItem('lastSearchedUser');
+                if (lastSearchedId) {
+                    document.getElementById('userIdInput').value = lastSearchedId;
+                    loadUser();
+                }
+            }
+        };
+
+        async function performLogin() {
+            const u = document.getElementById('loginUser').value;
+            const p = document.getElementById('loginPass').value;
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                
+                if(res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('jwt', data.token);
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('loginPass').value = '';
+                } else alert("Access Denied: Invalid Credentials");
+            } catch (err) { alert("Server connection error."); }
+        }
+
+        function logout() {
+            localStorage.removeItem('jwt');
+            sessionStorage.removeItem('lastSearchedUser'); // Clear saved session
+            document.getElementById('login-screen').style.display = 'flex';
+            
+            document.getElementById('userIdInput').value = '';
+            document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
+            document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">Search an ID to view folders.</i>`;
+            resetMiddlePane(`<h2>Welcome to ooJBoo DMS</h2><p>Please search for a user ID to view their profile and documents.</p>`);
+            if (document.getElementById('file-viewer').src) {
+                URL.revokeObjectURL(document.getElementById('file-viewer').src);
+                document.getElementById('file-viewer').src = '';
+            }
+        }
+
+        function getHeaders(isJson = false) {
+            const token = localStorage.getItem('jwt');
+            const h = { 'Authorization': `Bearer ${token}` };
+            if (isJson) h['Content-Type'] = 'application/json';
+            return h;
+        }
+
+        function handleAuthError(res) {
+            if (res.status === 401) {
+                alert("Session expired. Please log in again.");
+                logout();
+                throw new Error("Unauthorized");
+            }
+            return res;
+        }
+
+        function toggleAdmin() {
+            const adminPane = document.getElementById('right-pane');
+            adminPane.style.display = (adminPane.style.display === 'none' || adminPane.style.display === '') ? 'block' : 'none';
+        }
+
+        function resetMiddlePane(htmlContent) {
+            document.getElementById('file-viewer').style.display = 'none';
+            document.getElementById('viewer-header').style.display = 'none';
+            document.getElementById('welcome-screen').style.display = 'flex';
+            document.getElementById('welcome-screen').innerHTML = htmlContent;
+        }
+
+        async function loadUser() {
+            const id = document.getElementById('userIdInput').value;
+            if(id.length !== 8) { alert("Please enter exactly 8 digits."); return; }
+            
+            try {
+                let response = await fetch(`/api/user?id=${id}`, { headers: getHeaders() });
+                handleAuthError(response);
+                
+                if(!response.ok) throw new Error("User not found");
+                const user = await response.json();
+                
+                // NEW: Save state for page refreshes
+                sessionStorage.setItem('lastSearchedUser', id);
+                
+                activeUser = { id: id, name: user.name, age: user.age, city: user.city };
+                document.getElementById('metadata-display').innerHTML = `Name: <b>${user.name}</b> | Age: <b>${user.age}</b> | City: <b>${user.city}</b>`;
+                
+                resetMiddlePane(`
+                    <div class="profile-card">
+                        <h2>User Profile</h2>
+                        <p><b>User ID:</b> <span>${id}</span></p>
+                        <p><b>Full Name:</b> <span>${user.name}</span></p>
+                        <p><b>Age:</b> <span>${user.age}</span></p>
+                        <p><b>City:</b> <span>${user.city}</span></p>
+                        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed var(--border); font-size: 0.9em; color: var(--primary); text-align: center;">
+                            👈 Select a document on the left to view.
+                        </div>
+                    </div>
+                `);
+                loadFolders(id);
+            } catch (error) {
+                if(error.message !== "Unauthorized") {
+                    document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
+                    document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">User not found.</i>`;
+                    resetMiddlePane(`<h2 style="color: var(--danger);">User Not Found</h2><p>Please check the 8-digit ID and try again.</p>`);
+                }
+            }
+        }
+
+        async function loadFolders(id) {
+            const leftPane = document.getElementById('left-pane');
+            leftPane.innerHTML = "Loading...";
+            try {
+                let response = await fetch(`/api/folders?id=${id}`, { headers: getHeaders() });
+                handleAuthError(response);
+                
+                const folders = await response.json();
+                leftPane.innerHTML = ""; 
+                
+                if (!folders || folders.length === 0) {
+                    leftPane.innerHTML = `<i style="color: var(--text-muted);">No folders found.</i>`;
+                    return;
+                }
+                folders.forEach(folder => {
+                    const folderDiv = document.createElement('div');
+                    folderDiv.className = 'folder';
+                    folderDiv.innerHTML = `📁 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
+                    leftPane.appendChild(folderDiv);
+                    
+                    const fileContainer = document.createElement('div');
+                    fileContainer.className = 'file-container';
+                    fileContainer.style.display = 'none'; 
+                    leftPane.appendChild(fileContainer);
+                    
+                    if (folder.files) {
+                        folder.files.forEach(file => {
+                            const fileRow = document.createElement('div');
+                            fileRow.className = 'file-row';
+                            
+                            const fileDiv = document.createElement('div');
+                            fileDiv.className = 'file';
+                            fileDiv.textContent = `📄 ${file.file_name}`;
+                            fileDiv.onclick = (e) => {
+                                e.stopPropagation();
+                                openSecureFile(file.file_id, file.file_name);
+                            };
+                            
+                            const delBtn = document.createElement('button');
+                            delBtn.className = 'delete-btn';
+                            delBtn.innerHTML = '🗑️';
+                            delBtn.title = 'Delete File';
+                            delBtn.onclick = (e) => {
+                                e.stopPropagation();
+                                if(confirm(`Delete ${file.file_name}?`)) deleteFileAction(file.file_id);
+                            };
+                            
+                            fileRow.appendChild(fileDiv);
+                            fileRow.appendChild(delBtn);
+                            fileContainer.appendChild(fileRow);
+                        });
+                    }
+                    
+                    folderDiv.onclick = () => {
+                        if (fileContainer.style.display === 'block') {
+                            fileContainer.style.display = 'none';
+                            folderDiv.innerHTML = `📁 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
+                        } else {
+                            fileContainer.style.display = 'block';
+                            folderDiv.innerHTML = `📂 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
+                        }
+                    };
+                });
+            } catch (error) {}
+        }
+
+        async function openSecureFile(fileId, fileName) {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('viewer-header').style.display = 'flex';
+            document.getElementById('file-viewer').style.display = 'block';
+            document.getElementById('viewer-title').textContent = fileName;
+            document.getElementById('viewer-metadata').innerHTML = `👤 <b>${activeUser.name}</b> &nbsp;|&nbsp; 🎂 ${activeUser.age} &nbsp;|&nbsp; 📍 ${activeUser.city} &nbsp;|&nbsp; 🆔 ${activeUser.id}`;
+            
+            try {
+                const response = await fetch(`/api/file?id=${fileId}`, { headers: getHeaders() });
+                handleAuthError(response);
+                const blob = await response.blob();
+                const iframe = document.getElementById('file-viewer');
+                if (iframe.src) URL.revokeObjectURL(iframe.src);
+                iframe.src = URL.createObjectURL(blob);
+            } catch(e) {}
+        }
+
+        async function addUser() {
+            const id = document.getElementById('addUserId').value;
+            const name = document.getElementById('addUserName').value;
+            const age = parseInt(document.getElementById('addUserAge').value);
+            const city = document.getElementById('addUserCity').value;
+            if(id.length !== 8 || !name || !age || !city) { alert("Fill all user fields."); return; }
+            
+            try {
+                const res = await fetch('/api/user/add', {
+                    method: 'POST',
+                    headers: getHeaders(true),
+                    body: JSON.stringify({ user_id: id, name: name, age: age, city: city })
+                });
+                handleAuthError(res);
+                if(res.ok) {
+                    alert("User Created!");
+                    document.getElementById('addUserId').value = '';
+                    document.getElementById('addUserName').value = '';
+                    document.getElementById('addUserAge').value = '';
+                    document.getElementById('addUserCity').value = '';
+                    document.getElementById('userIdInput').value = id;
+                    loadUser();
+                } else alert("Error.");
+            } catch(e) {}
+        }
+
+        async function addFolder() {
+            const userId = document.getElementById('addFolderUserId').value;
+            const folderName = document.getElementById('addFolderName').value;
+            if(userId.length !== 8 || !folderName) { alert("Fill all fields."); return; }
+            
+            try {
+                const res = await fetch('/api/folder/add', {
+                    method: 'POST',
+                    headers: getHeaders(true),
+                    body: JSON.stringify({ user_id: userId, folder_name: folderName })
+                });
+                handleAuthError(res);
+                if(res.ok) {
+                    alert("Folder Created!");
+                    document.getElementById('addFolderName').value = '';
+                    if(document.getElementById('userIdInput').value === userId) loadFolders(userId);
+                } else alert("Error.");
+            } catch(e) {}
+        }
+
+        async function uploadFile() {
+            const userId = document.getElementById('uploadUserId').value;
+            const folderId = document.getElementById('uploadFolderId').value;
+            const fileInput = document.getElementById('uploadFile');
+            if(userId.length !== 8 || !folderId || fileInput.files.length === 0) { alert("Fill all fields."); return; }
+            
+            const formData = new FormData();
+            formData.append("user_id", userId);
+            formData.append("folder_id", folderId);
+            formData.append("file", fileInput.files[0]);
+            
+            try {
+                const res = await fetch('/api/file/upload', { 
+                    method: 'POST', headers: getHeaders(), body: formData 
+                });
+                handleAuthError(res);
+                if(res.ok) {
+                    alert("File Uploaded!");
+                    document.getElementById('uploadFile').value = '';
+                    if(document.getElementById('userIdInput').value === userId) loadFolders(userId);
+                } else alert("Error.");
+            } catch(e) {}
+        }
+
+        async function deleteFileAction(fileId) {
+            try {
+                const res = await fetch(`/api/file/delete?id=${fileId}`, { method: 'DELETE', headers: getHeaders() });
+                handleAuthError(res);
+                if(res.ok) { 
+                    const id = document.getElementById('userIdInput').value; 
+                    if(id) loadUser(); 
+                } else alert("Error deleting file.");
+            } catch(e) {}
+        }
+
+        async function deleteFolder() {
+            const folderId = document.getElementById('deleteFolderId').value;
+            if(!folderId) return;
+            if(!confirm("WARNING: Delete folder and ALL files inside?")) return;
+            
+            try {
+                const res = await fetch(`/api/folder/delete?id=${folderId}`, { method: 'DELETE', headers: getHeaders() });
+                handleAuthError(res);
+                if(res.ok) {
+                    document.getElementById('deleteFolderId').value = '';
+                    const id = document.getElementById('userIdInput').value;
+                    if(id) loadFolders(id); 
+                } else alert("Error deleting folder.");
+            } catch(e) {}
+        }
+
+        async function deleteUser() {
+            const userId = document.getElementById('deleteUserId').value;
+            if(userId.length !== 8) return;
+            if(!confirm("CRITICAL: Delete user, ALL folders, and ALL files?")) return;
+            
+            try {
+                const res = await fetch(`/api/user/delete?id=${userId}`, { method: 'DELETE', headers: getHeaders() });
+                handleAuthError(res);
+                if(res.ok) {
+                    document.getElementById('deleteUserId').value = '';
+                    if(document.getElementById('userIdInput').value === userId) {
+                        sessionStorage.removeItem('lastSearchedUser'); // NEW: Clear memory if viewing deleted user
+                        document.getElementById('userIdInput').value = '';
+                        document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
+                        document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">Search an ID to view folders.</i>`;
+                        resetMiddlePane(`<h2>Welcome to ooJBoo DMS</h2><p>Please search for a user ID to view their profile and documents.</p>`);
+                    }
+                } else alert("Error deleting user.");
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>
