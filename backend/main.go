@@ -13,7 +13,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	_ "github.com/lib/pq"
-	"golang.org/x/crypto/bcrypt"
+	"github.com/go-ldap/ldap/v3"
 )
 
 var db *sql.DB
@@ -81,26 +81,51 @@ if connStr == "" {
 
 // ---------------- AUTHENTICATION & MIDDLEWARE ----------------
 
+func authenticateLDAP(username, password string) error {
+	if username == "" || password == "" {
+		return fmt.Errorf("username and password are required")
+	}
+
+	ldapURL := os.Getenv("LDAP_URL")
+	if ldapURL == "" {
+		ldapURL = "ldap://192.168.56.52:389"
+	}
+
+	baseDN := os.Getenv("LDAP_USER_BASE_DN")
+	if baseDN == "" {
+		baseDN = "ou=users,dc=edms,dc=local"
+	}
+
+	l, err := ldap.DialURL(ldapURL)
+	if err != nil {
+		return fmt.Errorf("failed to connect to LDAP server: %w", err)
+	}
+	defer l.Close()
+
+	userDN := fmt.Sprintf("uid=%s,%s", ldap.EscapeDN(username), baseDN)
+	if err := l.Bind(userDN, password); err != nil {
+		return fmt.Errorf("invalid credentials: %w", err)
+	}
+
+	return nil
+}
+
 func loginHandler(w http.ResponseWriter, r *http.Request) {
 	var creds Credentials
-	json.NewDecoder(r.Body).Decode(&creds)
-
-	var storedHash string
-	err := db.QueryRow("SELECT password_hash FROM admins WHERE username = $1", creds.Username).Scan(&storedHash)
-	if err != nil {
-		http.Error(w, "Invalid username or password", http.StatusUnauthorized)
+	if err := json.NewDecoder(r.Body).Decode(&creds); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(creds.Password))
-	if err != nil {
+	if err := authenticateLDAP(creds.Username, creds.Password); err != nil {
+		log.Printf("LDAP login failed for %s: %v", creds.Username, err)
 		http.Error(w, "Invalid username or password", http.StatusUnauthorized)
 		return
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"username": creds.Username,
-		"exp":      time.Now().Add(time.Hour * 24).Unix(), // Token expires in 24 hours
+		"exp":      time.Now().Add(time.Hour * 24).Unix(),
 	})
 
 	tokenString, err := token.SignedString(jwtKey)

@@ -16,6 +16,15 @@ stringData:
   DB_URL: "host=postgres-service port=5432 user=postgres password=1120 dbname=edms sslmode=disable"
 ---
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edms-ldap-config
+  namespace: edms
+data:
+  LDAP_URL: "ldap://192.168.56.52:389"
+  LDAP_USER_BASE_DN: "ou=users,dc=edms,dc=local"
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
@@ -105,6 +114,10 @@ spec:
           ports:
             - containerPort: 8080
           envFrom:
+            - secretRef:
+                name: edms-db-secret
+            - configMapRef:
+                name: edms-ldap-config
             - secretRef:
                 name: edms-db-secret
           volumeMounts:
