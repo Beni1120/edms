@@ -30,3 +30,10 @@ jobs:
           context: ./frontend
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/edms-frontend:latest
+          
+      - name: Build and push Postgres
+        uses: docker/build-push-action@v6
+        with:
+          context: ./database
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/edms-postgres:latest
