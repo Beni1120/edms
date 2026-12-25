@@ -1,477 +1,1613 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <title>ooJBoo DMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ooJBoo DMS — Enterprise Document Management</title>
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --danger: #ef4444;
-            --danger-hover: #dc2626;
-            --bg-main: #f8fafc;
-            --bg-panel: #ffffff;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #e2e8f0;
             --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --danger-soft: #fef2f2;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --sidebar-w: 300px;
         }
-        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; background-color: var(--bg-main); color: var(--text-dark); }
-        
+
+        [data-theme="dark"] {
+            --bg-app: #0b1120;
+            --bg-surface: #111827;
+            --bg-subtle: #1e293b;
+            --bg-hover: #334155;
+            --border: #1e293b;
+            --border-strong: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.15);
+            --danger: #ef4444;
+            --danger-hover: #f87171;
+            --danger-soft: rgba(239, 68, 68, 0.14);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ================= SPLIT-SCREEN LOGIN ================= */
         #login-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column;
-            align-items: center; justify-content: center; z-index: 9999;
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            display: flex;
+            background: var(--bg-surface);
         }
-        .login-box { background: var(--bg-panel); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; width: 300px; }
-        .login-box h2 { margin-top: 0; color: var(--primary); margin-bottom: 25px; }
-        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; font-size: 1em; }
-        .login-box button { width: 100%; padding: 12px; font-size: 1.1em; }
 
-        #top-pane { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; }
-        .brand-container { display: flex; align-items: center; gap: 20px; }
-        .brand-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; margin: 0; color: #38bdf8; }
-        #search-box { display: flex; gap: 10px; }
-        #search-box input { padding: 8px 12px; border-radius: 6px; border: none; outline: none; width: 200px; }
-        .top-right { display: flex; align-items: center; gap: 15px; }
-        #metadata-display { font-size: 1rem; color: #cbd5e1; }
-        #metadata-display b { color: #ffffff; }
-        button { background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-        button:hover { background: var(--primary-hover); }
-        .btn-outline { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); }
-        .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+        .login-brand-pane {
+            flex: 1.1;
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+            color: #ffffff;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
 
-        #main-container { display: flex; flex: 1; overflow: hidden; }
-        
-        #left-pane { width: 280px; background: var(--bg-panel); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; box-shadow: 2px 0 5px rgba(0,0,0,0.02); }
-        .folder { font-weight: 600; margin-top: 10px; color: var(--text-dark); cursor: pointer; padding: 10px; border-radius: 6px; transition: background 0.2s; border: 1px solid transparent; }
-        .folder:hover { background: #f1f5f9; border-color: var(--border); }
-        .folder-id { font-size: 0.75em; color: var(--text-muted); font-weight: normal; float: right; margin-top: 2px; }
-        .file-container { display: none; padding-left: 15px; margin-top: 5px; border-left: 2px solid #e0e7ff; margin-left: 14px; }
-        .file-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 6px; }
-        .file-row:hover { background: #f8fafc; }
-        .file { cursor: pointer; color: var(--primary); text-decoration: none; font-size: 0.95em; flex: 1; }
-        .file:hover { text-decoration: underline; }
-        .delete-btn { cursor: pointer; font-size: 1.1em; opacity: 0.5; transition: all 0.2s; background: none; padding: 0; color: var(--danger); }
-        .delete-btn:hover { opacity: 1; transform: scale(1.1); background: none; }
-        
-        #middle-pane { flex: 1; padding: 20px; background: var(--bg-main); display: flex; flex-direction: column; }
-        #viewer-header { display: none; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid var(--border); margin-bottom: 15px; }
-        #viewer-title { margin: 0; color: var(--text-dark); font-weight: 600; border: none; padding: 0; }
-        #viewer-metadata { font-size: 0.95em; color: var(--text-muted); background: #f1f5f9; padding: 6px 16px; border-radius: 20px; font-weight: 500; border: 1px solid var(--border); }
-        #viewer-metadata b { color: var(--primary); }
-        iframe { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-panel); box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: none; }
-        #welcome-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-panel); border: 2px dashed var(--border); border-radius: 8px; color: var(--text-muted); text-align: center; }
-        .profile-card { background: var(--bg-main); padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid var(--border); text-align: left; min-width: 300px; color: var(--text-dark); }
-        .profile-card h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #e0e7ff; padding-bottom: 10px; margin-bottom: 20px;}
-        .profile-card p { font-size: 1.1em; margin: 12px 0; display: flex; justify-content: space-between; }
-        .profile-card b { color: var(--text-muted); margin-right: 20px; }
-        
-        #right-pane { display: none; width: 320px; background: var(--bg-panel); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; }
-        #right-pane h3 { margin-top: 0; color: var(--text-dark); border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: inline-block; }
-        .admin-box { background: var(--bg-main); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border); }
-        .admin-box h4 { margin-top: 0; margin-bottom: 12px; color: var(--text-dark); font-size: 0.95em; text-transform: uppercase; letter-spacing: 0.5px; }
-        .admin-box input { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; }
-        .admin-box input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
-        .admin-box button { width: 100%; padding: 10px; font-size: 0.95em; }
-        .btn-danger { background: var(--danger); }
+        .login-brand-pane::after {
+            content: "";
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+            bottom: -160px;
+            right: -120px;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .login-hero h1 {
+            font-size: 2.4rem;
+            line-height: 1.18;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 18px;
+        }
+
+        .login-hero p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            max-width: 440px;
+        }
+
+        .login-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .login-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .login-form-pane {
+            flex: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: var(--bg-surface);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .login-card h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .login-card .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .login-error {
+            display: none;
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            margin-bottom: 18px;
+        }
+
+        /* ================= BUTTONS ================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+        .btn-secondary:hover { background: var(--bg-subtle); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
         .btn-danger:hover { background: var(--danger-hover); }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: rgba(220, 38, 38, 0.2);
+        }
+        .btn-danger-soft:hover { background: var(--danger); color: #fff; }
+
+        .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+        .btn-block { width: 100%; padding: 11px 16px; }
+
+        /* ================= APP SHELL ================= */
+        #app-shell {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* LEFT SIDEBAR */
+        #sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            height: 60px;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand .brand-mark {
+            width: 30px;
+            height: 30px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
+        .sidebar-search {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-input-wrap {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input-wrap .input {
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: 0.04em;
+        }
+
+        .sidebar-section-label {
+            padding: 14px 18px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #folder-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 12px 16px;
+        }
+
+        .empty-tree {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .tree-folder {
+            margin-bottom: 4px;
+        }
+
+        .tree-folder-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+            text-align: left;
+        }
+
+        .tree-folder-btn:hover { background: var(--bg-subtle); }
+
+        .tree-folder-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .tree-folder-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tree-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .tree-files {
+            display: none;
+            padding-left: 16px;
+            margin: 2px 0 6px 14px;
+            border-left: 1.5px solid var(--border);
+        }
+
+        .tree-files.open { display: block; }
+
+        .tree-file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.15s;
+            gap: 6px;
+        }
+
+        .tree-file-row:hover { background: var(--bg-subtle); }
+        .tree-file-row.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .tree-file-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .icon-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .icon-btn.danger:hover { color: var(--danger); background: var(--danger-soft); }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+        }
+
+        .session-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .session-meta {
+            min-width: 0;
+        }
+
+        .session-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .session-role {
+            font-size: 0.72rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dot-live {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        /* MAIN WORKSPACE */
+        #workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--bg-app);
+        }
+
+        #topbar {
+            height: 60px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .breadcrumbs strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #content-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* WELCOME / EMPTY STATE */
+        .welcome-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .welcome-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+        }
+
+        .welcome-panel h2 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .welcome-panel p {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* USER OVERVIEW DASHBOARD */
+        .user-header-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .user-identity {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar-lg {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), #38bdf8);
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+        }
+
+        .user-identity h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .user-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .pill {
+            background: var(--bg-subtle);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .folder-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .folder-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .folder-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .folder-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .folder-card-title {
+            font-weight: 600;
+            font-size: 0.96rem;
+            margin-bottom: 4px;
+        }
+
+        .folder-card-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* DOCUMENT VIEWER */
+        #viewer-container {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .viewer-bar {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-surface);
+        }
+
+        .viewer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .viewer-filename {
+            font-weight: 600;
+            font-size: 0.95rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #file-viewer {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #ffffff;
+        }
+
+        /* MODALS */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalIn 0.16s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+
+        .modal-body { padding: 22px; }
+
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: var(--bg-subtle);
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .drop-zone p { font-size: 0.88rem; color: var(--text-secondary); margin-top: 6px; }
+        .drop-zone .file-chosen { font-weight: 600; color: var(--accent); margin-top: 8px; font-size: 0.86rem; }
+
+        /* TOASTS */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9500;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            font-size: 0.88rem;
+            font-weight: 500;
+            min-width: 260px;
+            max-width: 380px;
+            animation: toastIn 0.2s ease-out;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 900px) {
+            .login-brand-pane { display: none; }
+            #sidebar { width: 250px; }
+        }
     </style>
 </head>
 <body>
 
+    <!-- ================= LOGIN SCREEN ================= -->
     <div id="login-screen">
-        <div class="login-box">
-            <h2>ooJBoo Secured Area</h2>
-            <input type="text" id="loginUser" placeholder="Username" autocomplete="off" onkeypress="if(event.key === 'Enter') performLogin()">
-            <input type="password" id="loginPass" placeholder="Password" onkeypress="if(event.key === 'Enter') performLogin()">
-            <button onclick="performLogin()">Login</button>
+        <div class="login-brand-pane">
+            <div class="brand-logo">
+                <div class="brand-mark">oJ</div>
+                <span>ooJBoo DMS</span>
+            </div>
+            <div class="login-hero">
+                <h1>Enterprise Document Management, Centralized.</h1>
+                <p>Securely organize, inspect, and manage user records and documents with centralized 389 Directory Server LDAP authentication.</p>
+            </div>
+            <div class="login-badges">
+                <div class="login-badge">● LDAP SSO Enabled</div>
+                <div class="login-badge">● JWT Session Security</div>
+                <div class="login-badge">● Kubernetes GitOps</div>
+            </div>
+        </div>
+        <div class="login-form-pane">
+            <div class="login-card">
+                <h2>Sign in to workspace</h2>
+                <p class="subtitle">Authenticate with your directory credentials</p>
+                <div id="loginError" class="login-error"></div>
+                <div class="form-group">
+                    <label for="loginUser">Username</label>
+                    <input type="text" id="loginUser" class="input" placeholder="e.g. dev1 or admin" autocomplete="username" onkeypress="if(event.key==='Enter') performLogin()">
+                </div>
+                <div class="form-group">
+                    <label for="loginPass">Password</label>
+                    <input type="password" id="loginPass" class="input" placeholder="Enter your password" autocomplete="current-password" onkeypress="if(event.key==='Enter') performLogin()">
+                </div>
+                <button id="loginBtn" class="btn btn-primary btn-block" onclick="performLogin()">Sign In</button>
+            </div>
         </div>
     </div>
 
-    <div id="top-pane">
-        <div class="brand-container">
-            <h1 class="brand-title">ooJBoo DMS</h1>
-            <div id="search-box">
-                <!-- NEW: onkeypress added for Enter key -->
-                <input type="text" id="userIdInput" placeholder="Enter 8-digit ID" maxlength="8" onkeypress="if(event.key === 'Enter') loadUser()">
-                <button onclick="loadUser()">Search</button>
+    <!-- ================= MAIN APP SHELL ================= -->
+    <div id="app-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-mark">oJ</div>
+                    <span>ooJBoo DMS</span>
+                </div>
+                <button class="icon-btn" title="Toggle Dark/Light Theme" onclick="toggleTheme()" id="themeBtn">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="top-right">
-            <div id="metadata-display">Name: -- | Age: -- | City: --</div>
-            <button class="btn-outline" onclick="toggleAdmin()">⚙️ Admin Dashboard</button>
-            <button class="btn-outline" style="border-color: #ef4444;" onclick="logout()">Logout</button>
+
+            <div class="sidebar-search">
+                <div class="search-input-wrap">
+                    <input type="text" id="userIdInput" class="input" placeholder="8-digit User ID" maxlength="8" onkeypress="if(event.key==='Enter') loadUser()">
+                    <button class="btn btn-primary btn-sm" onclick="loadUser()">Go</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section-label">
+                <span>Folders & Documents</span>
+                <button class="icon-btn" title="Refresh Folders" onclick="if(activeUser.id) loadFolders(activeUser.id)">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                </button>
+            </div>
+
+            <div id="folder-tree">
+                <div class="empty-tree">Search an 8-digit User ID above to browse their folders and files.</div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="session-user">
+                    <div class="avatar" id="sessionAvatar">U</div>
+                    <div class="session-meta">
+                        <div class="session-name" id="sessionUsername">Directory User</div>
+                        <div class="session-role"><span class="dot-live"></span> LDAP Session</div>
+                    </div>
+                </div>
+                <button class="icon-btn danger" title="Sign Out" onclick="logout()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- RIGHT WORKSPACE -->
+        <main id="workspace">
+            <header id="topbar">
+                <div class="breadcrumbs" id="breadcrumbs">
+                    <span>Workspace</span> <span>/</span> <strong>Overview</strong>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="openModal('modal-user')">+ New User</button>
+                    <button class="btn btn-secondary btn-sm" onclick="openModal('modal-folder')">+ Folder</button>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('modal-upload')">↑ Upload File</button>
+                    <button class="btn btn-danger-soft btn-sm" onclick="openModal('modal-danger')">Manage / Delete</button>
+                </div>
+            </header>
+
+            <section id="content-area">
+                <!-- Dynamic Welcome or User Overview -->
+                <div id="dashboard-view">
+                    <div class="welcome-panel">
+                        <div class="welcome-icon">
+                            <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <h2>Welcome to ooJBoo DMS</h2>
+                        <p>Enter an 8-digit User ID in the left sidebar to inspect their profile, browse folders, and preview secured documents—or create a new user record from the top bar.</p>
+                        <button class="btn btn-primary" onclick="openModal('modal-user')">+ Create First User</button>
+                    </div>
+                </div>
+
+                <!-- Document Viewer -->
+                <div id="viewer-container">
+                    <div class="viewer-bar">
+                        <div class="viewer-info">
+                            <span class="viewer-filename" id="viewer-title">Document</span>
+                            <span class="pill" id="viewer-user-pill"></span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <a id="viewer-download" class="btn btn-secondary btn-sm" download>Download</a>
+                            <button class="btn btn-ghost btn-sm" onclick="closeViewer()">✕ Close</button>
+                        </div>
+                    </div>
+                    <iframe id="file-viewer" src=""></iframe>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Add User Modal -->
+    <div id="modal-user" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create New User</h3>
+                <button class="icon-btn" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>8-Digit User ID</label>
+                    <input type="text" id="addUserId" class="input" maxlength="8" placeholder="e.g. 10002026">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="addUserName" class="input" placeholder="Jane Doe">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:12px;">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="addUserAge" class="input" placeholder="32">
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="addUserCity" class="input" placeholder="Hyderabad">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn btn-primary" onclick="addUser()">Create User</button>
+            </div>
         </div>
     </div>
 
-    <div id="main-container">
-        <div id="left-pane" id="folder-list"><i style="color: var(--text-muted);">Search an ID to view folders.</i></div>
-        
-        <div id="middle-pane">
-            <div id="viewer-header">
-                <h3 id="viewer-title"></h3>
-                <div id="viewer-metadata"></div>
+    <!-- Add Folder Modal -->
+    <div id="modal-folder" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create Folder</h3>
+                <button class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-            <iframe id="file-viewer" src=""></iframe>
-            <div id="welcome-screen">
-                <h2>Welcome to ooJBoo DMS</h2>
-                <p>Please search for a user ID to view their profile and documents.</p>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Target User ID (8-Digit)</label>
+                    <input type="text" id="addFolderUserId" class="input" maxlength="8" placeholder="10002026">
+                </div>
+                <div class="form-group">
+                    <label>Folder Name</label>
+                    <input type="text" id="addFolderName" class="input" placeholder="e.g. Contracts, Invoices, KYC">
+                </div>
             </div>
-        </div>
-
-        <div id="right-pane">
-            <h3>Administration</h3>
-            <div class="admin-box">
-                <h4>1. Add New User</h4>
-                <input type="text" id="addUserId" placeholder="8-Digit ID" maxlength="8">
-                <input type="text" id="addUserName" placeholder="Full Name">
-                <input type="number" id="addUserAge" placeholder="Age">
-                <input type="text" id="addUserCity" placeholder="City">
-                <button onclick="addUser()">Create User</button>
-            </div>
-            <div class="admin-box">
-                <h4>2. Add Folder</h4>
-                <input type="text" id="addFolderUserId" placeholder="User ID" maxlength="8">
-                <input type="text" id="addFolderName" placeholder="Folder Name">
-                <button onclick="addFolder()">Create Folder</button>
-            </div>
-            <div class="admin-box">
-                <h4>3. Upload File</h4>
-                <input type="text" id="uploadUserId" placeholder="User ID" maxlength="8">
-                <input type="number" id="uploadFolderId" placeholder="Folder ID">
-                <input type="file" id="uploadFile">
-                <button onclick="uploadFile()">Upload File</button>
-            </div>
-            <div class="admin-box" style="border-color: #fca5a5;">
-                <h4 style="color: var(--danger);">4. Delete Folder</h4>
-                <input type="number" id="deleteFolderId" placeholder="Folder ID">
-                <button class="btn-danger" onclick="deleteFolder()">Delete Folder</button>
-            </div>
-            <div class="admin-box" style="border-color: #fca5a5;">
-                <h4 style="color: var(--danger);">5. Delete User</h4>
-                <input type="text" id="deleteUserId" placeholder="8-Digit ID" maxlength="8">
-                <button class="btn-danger" onclick="deleteUser()">Delete Entire User</button>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn btn-primary" onclick="addFolder()">Create Folder</button>
             </div>
         </div>
     </div>
+
+    <!-- Upload File Modal -->
+    <div id="modal-upload" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Upload Document</h3>
+                <button class="icon-btn" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label>User ID</label>
+                        <input type="text" id="uploadUserId" class="input" maxlength="8" placeholder="8-digit ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Folder ID</label>
+                        <input type="number" id="uploadFolderId" class="input" placeholder="Folder ID">
+                    </div>
+                </div>
+                <div class="form-group" id="quickFolderSelectWrap" style="display:none;">
+                    <label>Or pick from active user's folders</label>
+                    <select id="quickFolderSelect" class="input" onchange="document.getElementById('uploadFolderId').value = this.value"></select>
+                </div>
+                <div class="drop-zone" id="dropZone" onclick="document.getElementById('uploadFile').click()">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <p>Click to browse or drag & drop a file here</p>
+                    <div id="chosenFileName" class="file-chosen"></div>
+                    <input type="file" id="uploadFile" style="display:none" onchange="updateChosenFile()">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn btn-primary" onclick="uploadFile()">Upload File</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Zone Modal -->
+    <div id="modal-danger" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 style="color: var(--danger);">Delete Records</h3>
+                <button class="icon-btn" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Delete Folder (and all files inside)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="number" id="deleteFolderId" class="input" placeholder="Folder ID">
+                        <button class="btn btn-danger" onclick="deleteFolder()">Delete</button>
+                    </div>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border); margin: 18px 0;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Delete Entire User (all folders & files)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="deleteUserId" class="input" maxlength="8" placeholder="8-Digit User ID">
+                        <button class="btn btn-danger" onclick="deleteUser()">Delete</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
 
     <script>
-        let activeUser = { id: '--', name: '--', age: '--', city: '--' };
+        let activeUser = null;
+        let activeFolders = [];
+        let currentBlobUrl = null;
 
-        // --- NEW: Load saved state on refresh ---
+        // ================= INIT & THEME =================
         window.onload = () => {
+            const savedTheme = localStorage.getItem('edms_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
             const token = localStorage.getItem('jwt');
             if (token) {
                 document.getElementById('login-screen').style.display = 'none';
-                const lastSearchedId = sessionStorage.getItem('lastSearchedUser');
-                if (lastSearchedId) {
-                    document.getElementById('userIdInput').value = lastSearchedId;
+                hydrateSessionUser(token);
+                const lastId = sessionStorage.getItem('lastSearchedUser');
+                if (lastId) {
+                    document.getElementById('userIdInput').value = lastId;
                     loadUser();
                 }
             }
+            setupDropZone();
         };
 
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('edms_theme', next);
+        }
+
+        function hydrateSessionUser(token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const uname = payload.username || 'Directory User';
+                document.getElementById('sessionUsername').textContent = uname;
+                document.getElementById('sessionAvatar').textContent = uname.slice(0, 2).toUpperCase();
+            } catch (e) {}
+        }
+
+        // ================= TOASTS & MODALS =================
+        function showToast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = msg;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 3200);
+        }
+
+        function openModal(id) {
+            if (activeUser) {
+                if (id === 'modal-folder') document.getElementById('addFolderUserId').value = activeUser.id;
+                if (id === 'modal-upload') {
+                    document.getElementById('uploadUserId').value = activeUser.id;
+                    const wrap = document.getElementById('quickFolderSelectWrap');
+                    const sel = document.getElementById('quickFolderSelect');
+                    if (activeFolders.length > 0) {
+                        wrap.style.display = 'block';
+                        sel.innerHTML = `<option value="">-- Select folder --</option>` +
+                            activeFolders.map(f => `<option value="${f.folder_id}">${f.folder_name} (ID: ${f.folder_id})</option>`).join('');
+                    } else {
+                        wrap.style.display = 'none';
+                    }
+                }
+                if (id === 'modal-danger') document.getElementById('deleteUserId').value = activeUser.id;
+            }
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+        }
+
+        function setupDropZone() {
+            const dz = document.getElementById('dropZone');
+            const input = document.getElementById('uploadFile');
+            ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+            ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+            dz.addEventListener('drop', e => {
+                if (e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    updateChosenFile();
+                }
+            });
+        }
+
+        function updateChosenFile() {
+            const input = document.getElementById('uploadFile');
+            document.getElementById('chosenFileName').textContent = input.files.length ? `Selected: ${input.files[0].name}` : '';
+        }
+
+        // ================= AUTH =================
         async function performLogin() {
-            const u = document.getElementById('loginUser').value;
+            const u = document.getElementById('loginUser').value.trim();
             const p = document.getElementById('loginPass').value;
-            
+            const errBox = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            errBox.style.display = 'none';
+
+            if (!u || !p) {
+                errBox.textContent = 'Please enter both username and password.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            btn.textContent = 'Signing in...';
+            btn.disabled = true;
+
             try {
                 const res = await fetch('/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: u, password: p })
                 });
-                
-                if(res.ok) {
+                if (res.ok) {
                     const data = await res.json();
                     localStorage.setItem('jwt', data.token);
+                    hydrateSessionUser(data.token);
                     document.getElementById('login-screen').style.display = 'none';
                     document.getElementById('loginPass').value = '';
-                } else alert("Access Denied: Invalid Credentials");
-            } catch (err) { alert("Server connection error."); }
+                    showToast(`Signed in as ${u}`, 'success');
+                } else {
+                    errBox.textContent = 'Invalid LDAP credentials. Please try again.';
+                    errBox.style.display = 'block';
+                }
+            } catch (err) {
+                errBox.textContent = 'Unable to reach authentication server.';
+                errBox.style.display = 'block';
+            } finally {
+                btn.textContent = 'Sign In';
+                btn.disabled = false;
+            }
         }
 
         function logout() {
             localStorage.removeItem('jwt');
-            sessionStorage.removeItem('lastSearchedUser'); // Clear saved session
-            document.getElementById('login-screen').style.display = 'flex';
-            
+            sessionStorage.removeItem('lastSearchedUser');
+            activeUser = null;
+            activeFolders = [];
+            closeViewer();
             document.getElementById('userIdInput').value = '';
-            document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
-            document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">Search an ID to view folders.</i>`;
-            resetMiddlePane(`<h2>Welcome to ooJBoo DMS</h2><p>Please search for a user ID to view their profile and documents.</p>`);
-            if (document.getElementById('file-viewer').src) {
-                URL.revokeObjectURL(document.getElementById('file-viewer').src);
-                document.getElementById('file-viewer').src = '';
-            }
+            document.getElementById('folder-tree').innerHTML = `<div class="empty-tree">Search an 8-digit User ID above to browse their folders and files.</div>`;
+            document.getElementById('breadcrumbs').innerHTML = `<span>Workspace</span> <span>/</span> <strong>Overview</strong>`;
+            document.getElementById('dashboard-view').innerHTML = `
+                <div class="welcome-panel">
+                    <h2>Welcome to ooJBoo DMS</h2>
+                    <p>Search an 8-digit User ID in the left sidebar to inspect their profile and documents.</p>
+                </div>`;
+            document.getElementById('login-screen').style.display = 'flex';
         }
 
         function getHeaders(isJson = false) {
-            const token = localStorage.getItem('jwt');
-            const h = { 'Authorization': `Bearer ${token}` };
+            const h = { 'Authorization': `Bearer ${localStorage.getItem('jwt')}` };
             if (isJson) h['Content-Type'] = 'application/json';
             return h;
         }
 
         function handleAuthError(res) {
             if (res.status === 401) {
-                alert("Session expired. Please log in again.");
+                showToast('Session expired. Please sign in again.', 'error');
                 logout();
-                throw new Error("Unauthorized");
+                throw new Error('Unauthorized');
             }
             return res;
         }
 
-        function toggleAdmin() {
-            const adminPane = document.getElementById('right-pane');
-            adminPane.style.display = (adminPane.style.display === 'none' || adminPane.style.display === '') ? 'block' : 'none';
-        }
-
-        function resetMiddlePane(htmlContent) {
-            document.getElementById('file-viewer').style.display = 'none';
-            document.getElementById('viewer-header').style.display = 'none';
-            document.getElementById('welcome-screen').style.display = 'flex';
-            document.getElementById('welcome-screen').innerHTML = htmlContent;
-        }
-
+        // ================= DATA LOADING =================
         async function loadUser() {
-            const id = document.getElementById('userIdInput').value;
-            if(id.length !== 8) { alert("Please enter exactly 8 digits."); return; }
-            
+            const id = document.getElementById('userIdInput').value.trim();
+            if (id.length !== 8) {
+                showToast('Please enter an exact 8-digit User ID.', 'error');
+                return;
+            }
+
             try {
-                let response = await fetch(`/api/user?id=${id}`, { headers: getHeaders() });
-                handleAuthError(response);
-                
-                if(!response.ok) throw new Error("User not found");
-                const user = await response.json();
-                
-                // NEW: Save state for page refreshes
+                const res = await fetch(`/api/user?id=${id}`, { headers: getHeaders() });
+                handleAuthError(res);
+                if (!res.ok) throw new Error('User not found');
+                const user = await res.json();
+
                 sessionStorage.setItem('lastSearchedUser', id);
-                
-                activeUser = { id: id, name: user.name, age: user.age, city: user.city };
-                document.getElementById('metadata-display').innerHTML = `Name: <b>${user.name}</b> | Age: <b>${user.age}</b> | City: <b>${user.city}</b>`;
-                
-                resetMiddlePane(`
-                    <div class="profile-card">
-                        <h2>User Profile</h2>
-                        <p><b>User ID:</b> <span>${id}</span></p>
-                        <p><b>Full Name:</b> <span>${user.name}</span></p>
-                        <p><b>Age:</b> <span>${user.age}</span></p>
-                        <p><b>City:</b> <span>${user.city}</span></p>
-                        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed var(--border); font-size: 0.9em; color: var(--primary); text-align: center;">
-                            👈 Select a document on the left to view.
-                        </div>
-                    </div>
-                `);
-                loadFolders(id);
-            } catch (error) {
-                if(error.message !== "Unauthorized") {
-                    document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
-                    document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">User not found.</i>`;
-                    resetMiddlePane(`<h2 style="color: var(--danger);">User Not Found</h2><p>Please check the 8-digit ID and try again.</p>`);
+                activeUser = { id, name: user.name, age: user.age, city: user.city };
+                closeViewer();
+                document.getElementById('breadcrumbs').innerHTML = `<span>Users</span> <span>/</span> <strong>${user.name} (${id})</strong>`;
+                await loadFolders(id);
+            } catch (err) {
+                if (err.message !== 'Unauthorized') {
+                    activeUser = null;
+                    activeFolders = [];
+                    document.getElementById('folder-tree').innerHTML = `<div class="empty-tree">No user found for ID ${id}.</div>`;
+                    document.getElementById('dashboard-view').innerHTML = `
+                        <div class="welcome-panel">
+                            <h2 style="color:var(--danger)">User Not Found</h2>
+                            <p>No record matched 8-digit ID <strong>${id}</strong>. Verify the ID or create a new user.</p>
+                            <button class="btn btn-primary" onclick="openModal('modal-user')">+ Create User</button>
+                        </div>`;
                 }
             }
         }
 
         async function loadFolders(id) {
-            const leftPane = document.getElementById('left-pane');
-            leftPane.innerHTML = "Loading...";
+            const tree = document.getElementById('folder-tree');
+            tree.innerHTML = `<div class="empty-tree">Loading folders...</div>`;
             try {
-                let response = await fetch(`/api/folders?id=${id}`, { headers: getHeaders() });
-                handleAuthError(response);
-                
-                const folders = await response.json();
-                leftPane.innerHTML = ""; 
-                
-                if (!folders || folders.length === 0) {
-                    leftPane.innerHTML = `<i style="color: var(--text-muted);">No folders found.</i>`;
+                const res = await fetch(`/api/folders?id=${id}`, { headers: getHeaders() });
+                handleAuthError(res);
+                const folders = (await res.json()) || [];
+                activeFolders = folders;
+
+                renderUserDashboard(activeUser, folders);
+                tree.innerHTML = '';
+
+                if (folders.length === 0) {
+                    tree.innerHTML = `<div class="empty-tree">No folders yet. Click <strong>+ Folder</strong> in the top bar to create one.</div>`;
                     return;
                 }
+
                 folders.forEach(folder => {
-                    const folderDiv = document.createElement('div');
-                    folderDiv.className = 'folder';
-                    folderDiv.innerHTML = `📁 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
-                    leftPane.appendChild(folderDiv);
-                    
-                    const fileContainer = document.createElement('div');
-                    fileContainer.className = 'file-container';
-                    fileContainer.style.display = 'none'; 
-                    leftPane.appendChild(fileContainer);
-                    
-                    if (folder.files) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'tree-folder';
+
+                    const fileCount = folder.files ? folder.files.length : 0;
+                    const btn = document.createElement('button');
+                    btn.className = 'tree-folder-btn';
+                    btn.innerHTML = `
+                        <span class="tree-folder-left">
+                            <svg width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                            <span class="tree-folder-name">${folder.folder_name}</span>
+                        </span>
+                        <span class="tree-badge">#${folder.folder_id} · ${fileCount}</span>
+                    `;
+
+                    const filesDiv = document.createElement('div');
+                    filesDiv.className = 'tree-files';
+                    filesDiv.id = `folder-files-${folder.folder_id}`;
+
+                    if (folder.files && folder.files.length > 0) {
                         folder.files.forEach(file => {
-                            const fileRow = document.createElement('div');
-                            fileRow.className = 'file-row';
-                            
-                            const fileDiv = document.createElement('div');
-                            fileDiv.className = 'file';
-                            fileDiv.textContent = `📄 ${file.file_name}`;
-                            fileDiv.onclick = (e) => {
-                                e.stopPropagation();
-                                openSecureFile(file.file_id, file.file_name);
+                            const row = document.createElement('div');
+                            row.className = 'tree-file-row';
+                            row.innerHTML = `
+                                <span class="tree-file-name">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                                    <span>${file.file_name}</span>
+                                </span>
+                                <button class="icon-btn danger" title="Delete File">
+                                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+                                </button>
+                            `;
+                            row.querySelector('.tree-file-name').onclick = () => {
+                                document.querySelectorAll('.tree-file-row').forEach(r => r.classList.remove('active'));
+                                row.classList.add('active');
+                                openSecureFile(file.file_id, file.file_name, folder.folder_name);
                             };
-                            
-                            const delBtn = document.createElement('button');
-                            delBtn.className = 'delete-btn';
-                            delBtn.innerHTML = '🗑️';
-                            delBtn.title = 'Delete File';
-                            delBtn.onclick = (e) => {
+                            row.querySelector('.icon-btn.danger').onclick = (e) => {
                                 e.stopPropagation();
-                                if(confirm(`Delete ${file.file_name}?`)) deleteFileAction(file.file_id);
+                                if (confirm(`Delete "${file.file_name}"?`)) deleteFileAction(file.file_id);
                             };
-                            
-                            fileRow.appendChild(fileDiv);
-                            fileRow.appendChild(delBtn);
-                            fileContainer.appendChild(fileRow);
+                            filesDiv.appendChild(row);
                         });
+                    } else {
+                        filesDiv.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:6px 8px;">Empty folder</div>`;
                     }
-                    
-                    folderDiv.onclick = () => {
-                        if (fileContainer.style.display === 'block') {
-                            fileContainer.style.display = 'none';
-                            folderDiv.innerHTML = `📁 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
-                        } else {
-                            fileContainer.style.display = 'block';
-                            folderDiv.innerHTML = `📂 ${folder.folder_name} <span class="folder-id">ID: ${folder.folder_id}</span>`;
-                        }
-                    };
+
+                    btn.onclick = () => filesDiv.classList.toggle('open');
+                    wrap.appendChild(btn);
+                    wrap.appendChild(filesDiv);
+                    tree.appendChild(wrap);
                 });
-            } catch (error) {}
+            } catch (e) {}
         }
 
-        async function openSecureFile(fileId, fileName) {
-            document.getElementById('welcome-screen').style.display = 'none';
-            document.getElementById('viewer-header').style.display = 'flex';
-            document.getElementById('file-viewer').style.display = 'block';
+        function renderUserDashboard(user, folders) {
+            const totalFiles = folders.reduce((sum, f) => sum + (f.files ? f.files.length : 0), 0);
+            const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+            const folderCardsHtml = folders.length
+                ? folders.map(f => `
+                    <div class="folder-card" onclick="expandFolder(${f.folder_id})">
+                        <div class="folder-card-top">
+                            <svg width="24" height="24" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                            <span class="tree-badge">ID: ${f.folder_id}</span>
+                        </div>
+                        <div class="folder-card-title">${f.folder_name}</div>
+                        <div class="folder-card-meta">${f.files ? f.files.length : 0} document(s)</div>
+                    </div>`).join('')
+                : `<div style="color:var(--text-muted);font-size:0.9rem;">No folders created for this user yet.</div>`;
+
+            document.getElementById('dashboard-view').innerHTML = `
+                <div class="user-header-card">
+                    <div class="user-identity">
+                        <div class="user-avatar-lg">${initials}</div>
+                        <div>
+                            <h2>${user.name}</h2>
+                            <div class="user-pills">
+                                <span class="pill">ID: ${user.id}</span>
+                                <span class="pill">Age: ${user.age}</span>
+                                <span class="pill">${user.city}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary btn-sm" onclick="openModal('modal-folder')">+ Add Folder</button>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('modal-upload')">↑ Upload File</button>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Total Folders</div><div class="stat-value">${folders.length}</div></div>
+                    <div class="stat-card"><div class="stat-label">Total Documents</div><div class="stat-value">${totalFiles}</div></div>
+                    <div class="stat-card"><div class="stat-label">Directory Status</div><div class="stat-value" style="color:var(--success);font-size:1.15rem;margin-top:6px;">Active</div></div>
+                </div>
+                <h3 style="font-size:0.95rem;margin-bottom:14px;color:var(--text-secondary);">User Folders</h3>
+                <div class="folder-cards-grid">${folderCardsHtml}</div>
+            `;
+        }
+
+        function expandFolder(folderId) {
+            const el = document.getElementById(`folder-files-${folderId}`);
+            if (el) {
+                el.classList.add('open');
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // ================= VIEWER =================
+        async function openSecureFile(fileId, fileName, folderName) {
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('viewer-container').style.display = 'flex';
             document.getElementById('viewer-title').textContent = fileName;
-            document.getElementById('viewer-metadata').innerHTML = `👤 <b>${activeUser.name}</b> &nbsp;|&nbsp; 🎂 ${activeUser.age} &nbsp;|&nbsp; 📍 ${activeUser.city} &nbsp;|&nbsp; 🆔 ${activeUser.id}`;
-            
+            document.getElementById('viewer-user-pill').textContent = `${activeUser.name} · ${activeUser.id}`;
+            document.getElementById('breadcrumbs').innerHTML = `<span>${activeUser.name}</span> <span>/</span> <span>${folderName}</span> <span>/</span> <strong>${fileName}</strong>`;
+
             try {
-                const response = await fetch(`/api/file?id=${fileId}`, { headers: getHeaders() });
-                handleAuthError(response);
-                const blob = await response.blob();
-                const iframe = document.getElementById('file-viewer');
-                if (iframe.src) URL.revokeObjectURL(iframe.src);
-                iframe.src = URL.createObjectURL(blob);
-            } catch(e) {}
+                const res = await fetch(`/api/file?id=${fileId}`, { headers: getHeaders() });
+                handleAuthError(res);
+                const blob = await res.blob();
+                if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = URL.createObjectURL(blob);
+                document.getElementById('file-viewer').src = currentBlobUrl;
+                const dl = document.getElementById('viewer-download');
+                dl.href = currentBlobUrl;
+                dl.download = fileName;
+            } catch (e) {
+                showToast('Failed to load document preview.', 'error');
+            }
         }
 
+        function closeViewer() {
+            document.getElementById('viewer-container').style.display = 'none';
+            document.getElementById('dashboard-view').style.display = 'block';
+            if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = null;
+                document.getElementById('file-viewer').src = '';
+            }
+            if (activeUser) {
+                document.getElementById('breadcrumbs').innerHTML = `<span>Users</span> <span>/</span> <strong>${activeUser.name} (${activeUser.id})</strong>`;
+            }
+        }
+
+        // ================= CRUD ACTIONS =================
         async function addUser() {
-            const id = document.getElementById('addUserId').value;
-            const name = document.getElementById('addUserName').value;
+            const id = document.getElementById('addUserId').value.trim();
+            const name = document.getElementById('addUserName').value.trim();
             const age = parseInt(document.getElementById('addUserAge').value);
-            const city = document.getElementById('addUserCity').value;
-            if(id.length !== 8 || !name || !age || !city) { alert("Fill all user fields."); return; }
-            
+            const city = document.getElementById('addUserCity').value.trim();
+            if (id.length !== 8 || !name || !age || !city) { showToast('Fill all user fields (8-digit ID required).', 'error'); return; }
+
             try {
                 const res = await fetch('/api/user/add', {
-                    method: 'POST',
-                    headers: getHeaders(true),
-                    body: JSON.stringify({ user_id: id, name: name, age: age, city: city })
+                    method: 'POST', headers: getHeaders(true),
+                    body: JSON.stringify({ user_id: id, name, age, city })
                 });
                 handleAuthError(res);
-                if(res.ok) {
-                    alert("User Created!");
-                    document.getElementById('addUserId').value = '';
-                    document.getElementById('addUserName').value = '';
-                    document.getElementById('addUserAge').value = '';
-                    document.getElementById('addUserCity').value = '';
+                if (res.ok) {
+                    showToast(`User ${name} created.`, 'success');
+                    ['addUserId','addUserName','addUserAge','addUserCity'].forEach(k => document.getElementById(k).value = '');
+                    closeModals();
                     document.getElementById('userIdInput').value = id;
                     loadUser();
-                } else alert("Error.");
-            } catch(e) {}
+                } else showToast('Error creating user.', 'error');
+            } catch (e) {}
         }
 
         async function addFolder() {
-            const userId = document.getElementById('addFolderUserId').value;
-            const folderName = document.getElementById('addFolderName').value;
-            if(userId.length !== 8 || !folderName) { alert("Fill all fields."); return; }
-            
+            const userId = document.getElementById('addFolderUserId').value.trim();
+            const folderName = document.getElementById('addFolderName').value.trim();
+            if (userId.length !== 8 || !folderName) { showToast('Enter an 8-digit User ID and Folder Name.', 'error'); return; }
+
             try {
                 const res = await fetch('/api/folder/add', {
-                    method: 'POST',
-                    headers: getHeaders(true),
+                    method: 'POST', headers: getHeaders(true),
                     body: JSON.stringify({ user_id: userId, folder_name: folderName })
                 });
                 handleAuthError(res);
-                if(res.ok) {
-                    alert("Folder Created!");
+                if (res.ok) {
+                    showToast(`Folder "${folderName}" created.`, 'success');
                     document.getElementById('addFolderName').value = '';
-                    if(document.getElementById('userIdInput').value === userId) loadFolders(userId);
-                } else alert("Error.");
-            } catch(e) {}
+                    closeModals();
+                    if (activeUser && activeUser.id === userId) loadFolders(userId);
+                } else showToast('Error creating folder.', 'error');
+            } catch (e) {}
         }
 
         async function uploadFile() {
-            const userId = document.getElementById('uploadUserId').value;
+            const userId = document.getElementById('uploadUserId').value.trim();
             const folderId = document.getElementById('uploadFolderId').value;
             const fileInput = document.getElementById('uploadFile');
-            if(userId.length !== 8 || !folderId || fileInput.files.length === 0) { alert("Fill all fields."); return; }
-            
+            if (userId.length !== 8 || !folderId || !fileInput.files.length) { showToast('Select a User ID, Folder ID, and file.', 'error'); return; }
+
             const formData = new FormData();
-            formData.append("user_id", userId);
-            formData.append("folder_id", folderId);
-            formData.append("file", fileInput.files[0]);
-            
+            formData.append('user_id', userId);
+            formData.append('folder_id', folderId);
+            formData.append('file', fileInput.files[0]);
+
             try {
-                const res = await fetch('/api/file/upload', { 
-                    method: 'POST', headers: getHeaders(), body: formData 
-                });
+                const res = await fetch('/api/file/upload', { method: 'POST', headers: getHeaders(), body: formData });
                 handleAuthError(res);
-                if(res.ok) {
-                    alert("File Uploaded!");
-                    document.getElementById('uploadFile').value = '';
-                    if(document.getElementById('userIdInput').value === userId) loadFolders(userId);
-                } else alert("Error.");
-            } catch(e) {}
+                if (res.ok) {
+                    showToast('Document uploaded successfully.', 'success');
+                    fileInput.value = '';
+                    document.getElementById('chosenFileName').textContent = '';
+                    closeModals();
+                    if (activeUser && activeUser.id === userId) loadFolders(userId);
+                } else showToast('Error uploading file.', 'error');
+            } catch (e) {}
         }
 
         async function deleteFileAction(fileId) {
             try {
                 const res = await fetch(`/api/file/delete?id=${fileId}`, { method: 'DELETE', headers: getHeaders() });
                 handleAuthError(res);
-                if(res.ok) { 
-                    const id = document.getElementById('userIdInput').value; 
-                    if(id) loadUser(); 
-                } else alert("Error deleting file.");
-            } catch(e) {}
+                if (res.ok) {
+                    showToast('File deleted.', 'success');
+                    closeViewer();
+                    if (activeUser) loadFolders(activeUser.id);
+                } else showToast('Error deleting file.', 'error');
+            } catch (e) {}
         }
 
         async function deleteFolder() {
             const folderId = document.getElementById('deleteFolderId').value;
-            if(!folderId) return;
-            if(!confirm("WARNING: Delete folder and ALL files inside?")) return;
-            
+            if (!folderId || !confirm('Delete this folder and ALL files inside?')) return;
             try {
                 const res = await fetch(`/api/folder/delete?id=${folderId}`, { method: 'DELETE', headers: getHeaders() });
                 handleAuthError(res);
-                if(res.ok) {
+                if (res.ok) {
+                    showToast('Folder deleted.', 'success');
                     document.getElementById('deleteFolderId').value = '';
-                    const id = document.getElementById('userIdInput').value;
-                    if(id) loadFolders(id); 
-                } else alert("Error deleting folder.");
-            } catch(e) {}
+                    closeModals();
+                    if (activeUser) loadFolders(activeUser.id);
+                } else showToast('Error deleting folder.', 'error');
+            } catch (e) {}
         }
 
         async function deleteUser() {
-            const userId = document.getElementById('deleteUserId').value;
-            if(userId.length !== 8) return;
-            if(!confirm("CRITICAL: Delete user, ALL folders, and ALL files?")) return;
-            
+            const userId = document.getElementById('deleteUserId').value.trim();
+            if (userId.length !== 8 || !confirm('CRITICAL: Delete user, ALL folders, and ALL files?')) return;
             try {
                 const res = await fetch(`/api/user/delete?id=${userId}`, { method: 'DELETE', headers: getHeaders() });
                 handleAuthError(res);
-                if(res.ok) {
+                if (res.ok) {
+                    showToast(`User ${userId} deleted.`, 'success');
                     document.getElementById('deleteUserId').value = '';
-                    if(document.getElementById('userIdInput').value === userId) {
-                        sessionStorage.removeItem('lastSearchedUser'); // NEW: Clear memory if viewing deleted user
+                    closeModals();
+                    if (activeUser && activeUser.id === userId) {
+                        sessionStorage.removeItem('lastSearchedUser');
+                        activeUser = null;
+                        activeFolders = [];
+                        closeViewer();
                         document.getElementById('userIdInput').value = '';
-                        document.getElementById('metadata-display').innerHTML = `Name: -- | Age: -- | City: --`;
-                        document.getElementById('left-pane').innerHTML = `<i style="color: var(--text-muted);">Search an ID to view folders.</i>`;
-                        resetMiddlePane(`<h2>Welcome to ooJBoo DMS</h2><p>Please search for a user ID to view their profile and documents.</p>`);
+                        document.getElementById('folder-tree').innerHTML = `<div class="empty-tree">User deleted.</div>`;
+                        document.getElementById('dashboard-view').innerHTML = `<div class="welcome-panel"><h2>User Deleted</h2><p>Search another 8-digit User ID to continue.</p></div>`;
                     }
-                } else alert("Error deleting user.");
-            } catch(e) {}
+                } else showToast('Error deleting user.', 'error');
+            } catch (e) {}
         }
     </script>
 </body>
