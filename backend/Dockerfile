@@ -1,27 +1,12 @@
-# Step 1: Build the Go binary using the latest Go version
-FROM golang:alpine AS builder
-
-RUN apk update && apk upgrade --no-cache
-
+FROM golang:1.24-alpine AS builder
 WORKDIR /app
-
-# Copy your code into the container
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
-
-# Bulletproof dependency check: initialize if missing, then download
-RUN [ -f go.mod ] || go mod init edms-backend
-RUN go mod tidy
-
-# Build a fully static binary
 RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 
-# Step 2: Create a lightweight image to run it
-FROM alpine:latest
+FROM gcr.io/distroless/static-debian13
 WORKDIR /root/
 COPY --from=builder /app/main .
-
-# Create the directory your Go code uses for file uploads
-RUN mkdir -p /opt/edms/data
-
 EXPOSE 8080
-CMD ["./main"]
+ENTRYPOINT ["/root/main"]
