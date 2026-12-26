@@ -1,0 +1,146 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oojboo-dms-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  oojboo-dms.json: |-
+    {
+      "title": "ooJBoo DMS - Backend Observability",
+      "uid": "oojboo-dms-backend",
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "15s",
+      "time": {
+        "from": "now-30m",
+        "to": "now"
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Total Document Uploads",
+          "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "sum(edms_file_uploads_total)",
+              "legendFormat": "Uploads",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "thresholds" },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "blue", "value": null },
+                  { "color": "green", "value": 1 }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "LDAP Logins (Success)",
+          "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "sum(edms_ldap_logins_total{result=\"success\"}) or vector(0)",
+              "legendFormat": "Success",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "fixed", "fixedColor": "green" }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "LDAP Logins (Failed)",
+          "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "sum(edms_ldap_logins_total{result=\"failure\"}) or vector(0)",
+              "legendFormat": "Failed",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "thresholds" },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 1 }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Active Go Goroutines",
+          "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "go_goroutines{namespace=\"edms\"}",
+              "legendFormat": "Goroutines",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "fixed", "fixedColor": "purple" }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "HTTP Requests by Endpoint (5m rate)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "sum by (path, method) (rate(edms_http_requests_total[5m]))",
+              "legendFormat": "{{method}} {{path}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Backend Memory Usage (RSS)",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "process_resident_memory_bytes{namespace=\"edms\"}",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes"
+            }
+          }
+        }
+      ]
+    }
