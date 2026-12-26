@@ -1,5 +1,8 @@
 # Step 1: Build the Go binary using the latest Go version
 FROM golang:alpine AS builder
+
+RUN apk update && apk upgrade --no-cache
+
 WORKDIR /app
 
 # Copy your code into the container
