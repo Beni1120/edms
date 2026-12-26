@@ -11,13 +11,35 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-ldap/ldap/v3"
 	"github.com/golang-jwt/jwt/v5"
 	_ "github.com/lib/pq"
-	"github.com/go-ldap/ldap/v3"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 var db *sql.DB
 var jwtKey = []byte("ooJBoo_Super_Secret_Key_2026") // In production, store this in an environment variable
+
+// ---------------- PROMETHEUS METRICS ----------------
+
+var (
+	ldapLoginsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "edms_ldap_logins_total",
+		Help: "Total LDAP login attempts by result (success or failure)",
+	}, []string{"result"})
+
+	fileUploadsTotal = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "edms_file_uploads_total",
+		Help: "Total number of documents uploaded to EDMS",
+	})
+
+	httpRequestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "edms_http_requests_total",
+		Help: "Total HTTP requests handled by the EDMS backend",
+	}, []string{"path", "method"})
+)
 
 type User struct {
 	ID   string `json:"user_id"`
@@ -49,19 +71,18 @@ type Credentials struct {
 
 func main() {
 	var err error
-	// UPDATE YOUR PASSWORD HERE
-	//connStr := "host=192.168.1.52 port=5432 user=postgres password=1120 dbname=edms sslmode=disable"
 	connStr := os.Getenv("DB_URL")
-if connStr == "" {
-    connStr = "host=192.168.1.52 port=5432 user=postgres password=1120 dbname=edms sslmode=disable"
-}
+	if connStr == "" {
+		connStr = "host=192.168.1.52 port=5432 user=postgres password=1120 dbname=edms sslmode=disable"
+	}
 	db, err = sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
 
-	// Public Route
+	// Public Routes
+	http.Handle("/metrics", promhttp.Handler())
 	http.HandleFunc("/api/login", loginHandler)
 
 	// Protected Routes (Wrapped in authMiddleware)
@@ -111,6 +132,8 @@ func authenticateLDAP(username, password string) error {
 }
 
 func loginHandler(w http.ResponseWriter, r *http.Request) {
+	httpRequestsTotal.WithLabelValues(r.URL.Path, r.Method).Inc()
+
 	var creds Credentials
 	if err := json.NewDecoder(r.Body).Decode(&creds); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
@@ -118,10 +141,13 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := authenticateLDAP(creds.Username, creds.Password); err != nil {
+		ldapLoginsTotal.WithLabelValues("failure").Inc()
 		log.Printf("LDAP login failed for %s: %v", creds.Username, err)
 		http.Error(w, "Invalid username or password", http.StatusUnauthorized)
 		return
 	}
+
+	ldapLoginsTotal.WithLabelValues("success").Inc()
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"username": creds.Username,
@@ -140,6 +166,8 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 
 func authMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		httpRequestsTotal.WithLabelValues(r.URL.Path, r.Method).Inc()
+
 		authHeader := r.Header.Get("Authorization")
 		if !strings.HasPrefix(authHeader, "Bearer ") {
 			http.Error(w, "Missing or invalid token", http.StatusUnauthorized)
@@ -161,7 +189,6 @@ func authMiddleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // ---------------- READ / WRITE / DELETE FUNCTIONS ----------------
-// (These remain unchanged, but are now protected by the middleware)
 
 func getUserData(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
@@ -261,6 +288,7 @@ func uploadFile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error saving to DB", http.StatusInternalServerError)
 		return
 	}
+	fileUploadsTotal.Inc()
 	w.WriteHeader(http.StatusCreated)
 }
 
