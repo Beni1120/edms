@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: edms-db-secret
+  namespace: edms
+type: Opaque
+stringData:
+  POSTGRES_USER: "postgres"
+  POSTGRES_PASSWORD: "1120"
+  POSTGRES_DB: "edms"
+  DB_URL: "host=postgres-service port=5432 user=postgres password=1120 dbname=edms sslmode=disable"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edms-ldap-config
+  namespace: edms
+data:
+  LDAP_URL: "ldap://192.168.56.52:389"
+  LDAP_USER_BASE_DN: "ou=users,dc=edms,dc=local"
