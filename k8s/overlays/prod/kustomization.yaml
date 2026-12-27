@@ -5,6 +5,7 @@ resources:
   - ../../base
   - backend-servicemonitor.yaml
   - grafana-dashboard-configmap.yaml
+  - sealed-db-secret.yaml
 
 images:
   - name: benibabu/edms-backend
