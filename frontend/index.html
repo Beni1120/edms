@@ -4,65 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ooJBoo DMS — Enterprise Document Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-app: #f8fafc;
+            --bg-app: #f8f6f2;
             --bg-surface: #ffffff;
-            --bg-subtle: #f1f5f9;
-            --bg-hover: #e2e8f0;
-            --border: #e2e8f0;
-            --border-strong: #cbd5e1;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #94a3b8;
-            --accent: #4f46e5;
-            --accent-hover: #4338ca;
-            --accent-soft: #eef2ff;
+            --bg-subtle: #f2efe9;
+            --bg-hover: #eae5dc;
+            --border: #ebe6de;
+            --border-strong: #dcd6cb;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-muted: #8a8884;
+            --accent: #f45936;
+            --accent-hover: #e04624;
+            --accent-soft: #fff1ed;
+            --accent-border: rgba(244, 89, 54, 0.25);
             --danger: #dc2626;
             --danger-hover: #b91c1c;
             --danger-soft: #fef2f2;
-            --success: #059669;
-            --success-soft: #ecfdf5;
-            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
-            --radius-sm: 6px;
-            --radius-md: 10px;
-            --radius-lg: 14px;
+            --success: #0d9464;
+            --success-soft: #e6f7f0;
+            --shadow-sm: 0 2px 6px rgba(24, 24, 27, 0.04);
+            --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.06);
+            --shadow-lg: 0 24px 48px rgba(24, 24, 27, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
             --sidebar-w: 300px;
         }
 
         [data-theme="dark"] {
-            --bg-app: #0b1120;
-            --bg-surface: #111827;
-            --bg-subtle: #1e293b;
-            --bg-hover: #334155;
-            --border: #1e293b;
-            --border-strong: #334155;
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --text-muted: #64748b;
-            --accent: #6366f1;
-            --accent-hover: #818cf8;
-            --accent-soft: rgba(99, 102, 241, 0.15);
-            --danger: #ef4444;
-            --danger-hover: #f87171;
+            --bg-app: #121211;
+            --bg-surface: #1b1b19;
+            --bg-subtle: #242320;
+            --bg-hover: #2e2d29;
+            --border: #2a2926;
+            --border-strong: #3a3833;
+            --text-primary: #f7f5f0;
+            --text-secondary: #b8b4ac;
+            --text-muted: #78756e;
+            --accent: #ff6b4a;
+            --accent-hover: #ff5530;
+            --accent-soft: rgba(255, 107, 74, 0.14);
+            --accent-border: rgba(255, 107, 74, 0.3);
+            --danger: #f87171;
+            --danger-hover: #ef4444;
             --danger-soft: rgba(239, 68, 68, 0.14);
-            --success: #10b981;
-            --success-soft: rgba(16, 185, 129, 0.14);
-            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+            --success: #34d399;
+            --success-soft: rgba(52, 211, 153, 0.14);
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+            --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.55);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg-app);
             color: var(--text-primary);
             height: 100vh;
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
         }
 
         /* ================= SPLIT-SCREEN LOGIN ================= */
@@ -71,14 +79,18 @@
             inset: 0;
             z-index: 9000;
             display: flex;
-            background: var(--bg-surface);
+            background: var(--bg-app);
         }
 
         .login-brand-pane {
             flex: 1.1;
-            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
-            color: #ffffff;
-            padding: 60px;
+            background:
+                radial-gradient(circle at 82% 16%, rgba(244, 89, 54, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 12% 88%, rgba(13, 148, 100, 0.08) 0%, transparent 42%),
+                var(--bg-app);
+            border-right: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 56px 64px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -86,52 +98,40 @@
             overflow: hidden;
         }
 
-        .login-brand-pane::after {
-            content: "";
-            position: absolute;
-            width: 520px;
-            height: 520px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
-            bottom: -160px;
-            right: -120px;
-            pointer-events: none;
-        }
-
-        .brand-logo {
+        .brand-wordmark {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 1.35rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
+            flex-direction: column;
+            gap: 2px;
         }
 
-        .brand-mark {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #6366f1, #38bdf8);
-            display: grid;
-            place-items: center;
-            color: #fff;
+        .brand-wordmark-title {
+            font-size: 1.35rem;
             font-weight: 800;
-            font-size: 1rem;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .brand-wordmark-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
         }
 
         .login-hero h1 {
-            font-size: 2.4rem;
-            line-height: 1.18;
-            font-weight: 700;
-            letter-spacing: -0.03em;
+            font-size: 2.75rem;
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -0.035em;
             margin-bottom: 18px;
+            max-width: 480px;
         }
 
         .login-hero p {
-            color: #cbd5e1;
-            font-size: 1.05rem;
-            line-height: 1.6;
+            color: var(--text-secondary);
+            font-size: 1.02rem;
+            line-height: 1.65;
             max-width: 440px;
         }
 
@@ -142,15 +142,28 @@
         }
 
         .login-badge {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 8px 14px;
-            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
             font-size: 0.82rem;
-            color: #e2e8f0;
+            font-weight: 600;
+            color: var(--text-secondary);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .login-badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .login-badge-dot.green {
+            background: var(--success);
         }
 
         .login-form-pane {
@@ -159,24 +172,42 @@
             align-items: center;
             justify-content: center;
             padding: 40px;
-            background: var(--bg-surface);
+            background: var(--bg-app);
         }
 
         .login-card {
             width: 100%;
-            max-width: 380px;
+            max-width: 410px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px 36px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-pill {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
         }
 
         .login-card h2 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
             margin-bottom: 6px;
         }
 
         .login-card .subtitle {
             color: var(--text-secondary);
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             margin-bottom: 28px;
         }
 
@@ -186,22 +217,22 @@
 
         .form-group label {
             display: block;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: var(--text-secondary);
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
         .input {
             width: 100%;
-            padding: 10px 14px;
+            padding: 11px 14px;
             border: 1px solid var(--border-strong);
             border-radius: var(--radius-sm);
             background: var(--bg-surface);
             color: var(--text-primary);
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             font-family: inherit;
-            transition: border-color 0.15s, box-shadow 0.15s;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .input:focus {
@@ -214,10 +245,11 @@
             display: none;
             background: var(--danger-soft);
             color: var(--danger);
-            border: 1px solid rgba(220, 38, 38, 0.25);
-            padding: 10px 14px;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            padding: 11px 14px;
             border-radius: var(--radius-sm);
-            font-size: 0.86rem;
+            font-size: 0.85rem;
+            font-weight: 500;
             margin-bottom: 18px;
         }
 
@@ -227,51 +259,66 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 9px 16px;
-            border-radius: var(--radius-sm);
-            font-size: 0.88rem;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.86rem;
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
             border: 1px solid transparent;
-            transition: all 0.15s ease;
+            transition: all 0.16s ease;
             white-space: nowrap;
         }
 
         .btn-primary {
             background: var(--accent);
             color: #ffffff;
+            box-shadow: 0 4px 14px rgba(244, 89, 54, 0.28);
         }
-        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(244, 89, 54, 0.36);
+        }
 
         .btn-secondary {
             background: var(--bg-surface);
             color: var(--text-primary);
             border-color: var(--border-strong);
         }
-        .btn-secondary:hover { background: var(--bg-subtle); }
+        .btn-secondary:hover {
+            background: var(--bg-subtle);
+        }
 
         .btn-ghost {
             background: transparent;
             color: var(--text-secondary);
         }
-        .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+        .btn-ghost:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
 
         .btn-danger {
             background: var(--danger);
             color: #ffffff;
         }
-        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
 
         .btn-danger-soft {
             background: var(--danger-soft);
             color: var(--danger);
-            border-color: rgba(220, 38, 38, 0.2);
+            border-color: rgba(220, 38, 38, 0.18);
         }
-        .btn-danger-soft:hover { background: var(--danger); color: #fff; }
+        .btn-danger-soft:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
 
-        .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
-        .btn-block { width: 100%; padding: 11px 16px; }
+        .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+        .btn-block { width: 100%; padding: 12px 18px; font-size: 0.94rem; }
 
         /* ================= APP SHELL ================= */
         #app-shell {
@@ -291,8 +338,8 @@
         }
 
         .sidebar-header {
-            height: 60px;
-            padding: 0 18px;
+            height: 68px;
+            padding: 0 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -301,22 +348,26 @@
 
         .sidebar-brand {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 1.05rem;
-            letter-spacing: -0.02em;
+            flex-direction: column;
+            gap: 1px;
         }
 
-        .sidebar-brand .brand-mark {
-            width: 30px;
-            height: 30px;
-            font-size: 0.82rem;
-            border-radius: 8px;
+        .sidebar-brand-title {
+            font-weight: 800;
+            font-size: 1.12rem;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .sidebar-brand-sub {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
         }
 
         .sidebar-search {
-            padding: 16px;
+            padding: 16px 18px;
             border-bottom: 1px solid var(--border);
         }
 
@@ -326,18 +377,26 @@
         }
 
         .search-input-wrap .input {
-            padding: 8px 12px;
-            font-size: 0.88rem;
+            padding: 9px 12px;
+            font-size: 0.86rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             letter-spacing: 0.04em;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border-color: transparent;
+        }
+
+        .search-input-wrap .input:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent);
         }
 
         .sidebar-section-label {
-            padding: 14px 18px 8px;
-            font-size: 0.72rem;
+            padding: 16px 20px 8px;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.07em;
             color: var(--text-muted);
             display: flex;
             align-items: center;
@@ -347,15 +406,15 @@
         #folder-tree {
             flex: 1;
             overflow-y: auto;
-            padding: 4px 12px 16px;
+            padding: 4px 14px 16px;
         }
 
         .empty-tree {
             padding: 28px 16px;
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.86rem;
-            line-height: 1.5;
+            font-size: 0.85rem;
+            line-height: 1.55;
         }
 
         .tree-folder {
@@ -367,13 +426,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 9px 10px;
+            padding: 10px 12px;
             border-radius: var(--radius-sm);
             background: transparent;
             border: none;
             color: var(--text-primary);
             font-size: 0.88rem;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
             transition: background 0.15s;
             text-align: left;
@@ -384,7 +444,7 @@
         .tree-folder-left {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             min-width: 0;
         }
 
@@ -397,17 +457,17 @@
         .tree-badge {
             font-size: 0.72rem;
             font-weight: 600;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             background: var(--bg-subtle);
-            padding: 2px 7px;
+            padding: 3px 8px;
             border-radius: 999px;
             flex-shrink: 0;
         }
 
         .tree-files {
             display: none;
-            padding-left: 16px;
-            margin: 2px 0 6px 14px;
+            padding-left: 14px;
+            margin: 3px 0 8px 16px;
             border-left: 1.5px solid var(--border);
         }
 
@@ -417,7 +477,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 6px 8px;
+            padding: 7px 10px;
             border-radius: var(--radius-sm);
             cursor: pointer;
             transition: background 0.15s;
@@ -435,7 +495,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -447,19 +507,19 @@
             border: none;
             color: var(--text-muted);
             cursor: pointer;
-            padding: 4px;
-            border-radius: 4px;
+            padding: 6px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             transition: all 0.15s;
         }
 
-        .icon-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .icon-btn:hover { color: var(--text-primary); background: var(--bg-subtle); }
         .icon-btn.danger:hover { color: var(--danger); background: var(--danger-soft); }
 
         .sidebar-footer {
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-top: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -475,26 +535,24 @@
         }
 
         .avatar {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
             background: var(--accent-soft);
             color: var(--accent);
             font-weight: 700;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             display: grid;
             place-items: center;
             flex-shrink: 0;
             text-transform: uppercase;
         }
 
-        .session-meta {
-            min-width: 0;
-        }
+        .session-meta { min-width: 0; }
 
         .session-name {
-            font-size: 0.84rem;
-            font-weight: 600;
+            font-size: 0.85rem;
+            font-weight: 700;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -502,10 +560,11 @@
 
         .session-role {
             font-size: 0.72rem;
+            font-weight: 600;
             color: var(--success);
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .dot-live {
@@ -526,10 +585,10 @@
         }
 
         #topbar {
-            height: 60px;
+            height: 68px;
             background: var(--bg-surface);
             border-bottom: 1px solid var(--border);
-            padding: 0 24px;
+            padding: 0 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -541,25 +600,25 @@
             align-items: center;
             gap: 8px;
             font-size: 0.9rem;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             overflow: hidden;
             white-space: nowrap;
         }
 
         .breadcrumbs strong {
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         #content-area {
             flex: 1;
-            padding: 24px;
+            padding: 28px 32px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -573,14 +632,14 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            max-width: 520px;
+            max-width: 500px;
             margin: 0 auto;
         }
 
         .welcome-icon {
             width: 64px;
             height: 64px;
-            border-radius: 16px;
+            border-radius: 18px;
             background: var(--accent-soft);
             color: var(--accent);
             display: grid;
@@ -589,16 +648,17 @@
         }
 
         .welcome-panel h2 {
-            font-size: 1.45rem;
-            font-weight: 700;
-            margin-bottom: 8px;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 10px;
         }
 
         .welcome-panel p {
             color: var(--text-secondary);
             font-size: 0.94rem;
-            line-height: 1.6;
-            margin-bottom: 24px;
+            line-height: 1.65;
+            margin-bottom: 26px;
         }
 
         /* USER OVERVIEW DASHBOARD */
@@ -606,13 +666,13 @@
             background: var(--bg-surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 24px;
+            padding: 24px 26px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
             box-shadow: var(--shadow-sm);
-            margin-bottom: 24px;
+            margin-bottom: 22px;
             flex-wrap: wrap;
         }
 
@@ -625,84 +685,95 @@
         .user-avatar-lg {
             width: 54px;
             height: 54px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--accent), #38bdf8);
-            color: #fff;
+            border-radius: 16px;
+            background: var(--accent-soft);
+            color: var(--accent);
             font-size: 1.25rem;
-            font-weight: 700;
+            font-weight: 800;
             display: grid;
             place-items: center;
         }
 
         .user-identity h2 {
-            font-size: 1.3rem;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
         }
 
         .user-pills {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             color: var(--text-secondary);
         }
 
         .pill {
             background: var(--bg-subtle);
-            padding: 4px 10px;
+            padding: 4px 12px;
             border-radius: 999px;
-            font-weight: 500;
+            font-weight: 600;
+        }
+
+        .pill-success {
+            background: var(--success-soft);
+            color: var(--success);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 8px;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 26px;
         }
 
         .stat-card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 18px 20px;
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
             box-shadow: var(--shadow-sm);
         }
 
         .stat-label {
             font-size: 0.78rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .stat-value {
-            font-size: 1.65rem;
-            font-weight: 700;
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
             color: var(--text-primary);
         }
 
         .folder-cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
             gap: 16px;
         }
 
         .folder-card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 18px;
+            border-radius: var(--radius-lg);
+            padding: 20px;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.16s ease;
             box-shadow: var(--shadow-sm);
         }
 
         .folder-card:hover {
-            border-color: var(--accent);
+            border-color: var(--accent-border);
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
         }
@@ -711,12 +782,12 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .folder-card-title {
-            font-weight: 600;
-            font-size: 0.96rem;
+            font-weight: 700;
+            font-size: 0.98rem;
             margin-bottom: 4px;
         }
 
@@ -738,7 +809,7 @@
         }
 
         .viewer-bar {
-            padding: 12px 18px;
+            padding: 14px 20px;
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -755,7 +826,7 @@
         }
 
         .viewer-filename {
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.95rem;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -773,8 +844,8 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(3px);
+            background: rgba(24, 24, 27, 0.45);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -789,31 +860,31 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
             width: 100%;
-            max-width: 440px;
+            max-width: 450px;
             box-shadow: var(--shadow-lg);
             overflow: hidden;
             animation: modalIn 0.16s ease-out;
         }
 
         @keyframes modalIn {
-            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .modal-header {
-            padding: 18px 22px;
+            padding: 20px 24px;
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+        .modal-header h3 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
 
-        .modal-body { padding: 22px; }
+        .modal-body { padding: 24px; }
 
         .modal-footer {
-            padding: 14px 22px;
+            padding: 16px 24px;
             border-top: 1px solid var(--border);
             background: var(--bg-subtle);
             display: flex;
@@ -822,22 +893,22 @@
         }
 
         .drop-zone {
-            border: 2px dashed var(--border-strong);
+            border: 1.5px dashed var(--accent-border);
             border-radius: var(--radius-md);
-            padding: 24px 16px;
+            padding: 26px 18px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.15s;
-            background: var(--bg-subtle);
+            transition: all 0.16s ease;
+            background: var(--accent-soft);
         }
 
         .drop-zone:hover, .drop-zone.dragover {
             border-color: var(--accent);
-            background: var(--accent-soft);
+            transform: translateY(-1px);
         }
 
-        .drop-zone p { font-size: 0.88rem; color: var(--text-secondary); margin-top: 6px; }
-        .drop-zone .file-chosen { font-weight: 600; color: var(--accent); margin-top: 8px; font-size: 0.86rem; }
+        .drop-zone p { font-size: 0.88rem; color: var(--text-secondary); margin-top: 8px; }
+        .drop-zone .file-chosen { font-weight: 700; color: var(--accent); margin-top: 8px; font-size: 0.86rem; }
 
         /* TOASTS */
         #toast-container {
@@ -851,22 +922,22 @@
         }
 
         .toast {
-            background: var(--bg-surface);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
+            background: #18181b;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-left: 4px solid var(--accent);
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-radius: var(--radius-md);
-            box-shadow: var(--shadow-md);
+            box-shadow: var(--shadow-lg);
             font-size: 0.88rem;
             font-weight: 500;
-            min-width: 260px;
+            min-width: 270px;
             max-width: 380px;
             animation: toastIn 0.2s ease-out;
         }
 
-        .toast.success { border-left-color: var(--success); }
-        .toast.error { border-left-color: var(--danger); }
+        .toast.success { border-left-color: #34d399; }
+        .toast.error { border-left-color: #f87171; }
 
         @keyframes toastIn {
             from { opacity: 0; transform: translateX(20px); }
@@ -884,23 +955,24 @@
     <!-- ================= LOGIN SCREEN ================= -->
     <div id="login-screen">
         <div class="login-brand-pane">
-            <div class="brand-logo">
-                <div class="brand-mark">oJ</div>
-                <span>ooJBoo DMS</span>
+            <div class="brand-wordmark">
+                <span class="brand-wordmark-title">ooJBoo DMS</span>
+                <span class="brand-wordmark-sub">Enterprise Document Platform</span>
             </div>
             <div class="login-hero">
-                <h1>Enterprise Document Management, Centralized.</h1>
+                <h1>Enterprise document management, simplified.</h1>
                 <p>Securely organize, inspect, and manage user records and documents with centralized 389 Directory Server LDAP authentication.</p>
             </div>
             <div class="login-badges">
-                <div class="login-badge">● LDAP SSO Enabled</div>
-                <div class="login-badge">● JWT Session Security</div>
-                <div class="login-badge">● Kubernetes GitOps</div>
+                <div class="login-badge"><span class="login-badge-dot green"></span> LDAP SSO Enabled</div>
+                <div class="login-badge"><span class="login-badge-dot"></span> JWT Session Security</div>
+                <div class="login-badge"><span class="login-badge-dot green"></span> Kubernetes GitOps</div>
             </div>
         </div>
         <div class="login-form-pane">
             <div class="login-card">
-                <h2>Sign in to workspace</h2>
+                <div class="login-pill">LDAP Enterprise Portal</div>
+                <h2>Sign in to ooJBoo DMS</h2>
                 <p class="subtitle">Authenticate with your directory credentials</p>
                 <div id="loginError" class="login-error"></div>
                 <div class="form-group">
@@ -922,8 +994,8 @@
         <aside id="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-brand">
-                    <div class="brand-mark">oJ</div>
-                    <span>ooJBoo DMS</span>
+                    <span class="sidebar-brand-title">ooJBoo DMS</span>
+                    <span class="sidebar-brand-sub">Enterprise Workspace</span>
                 </div>
                 <button class="icon-btn" title="Toggle Dark/Light Theme" onclick="toggleTheme()" id="themeBtn">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -939,7 +1011,7 @@
 
             <div class="sidebar-section-label">
                 <span>Folders & Documents</span>
-                <button class="icon-btn" title="Refresh Folders" onclick="if(activeUser.id) loadFolders(activeUser.id)">
+                <button class="icon-btn" title="Refresh Folders" onclick="if(activeUser && activeUser.id) loadFolders(activeUser.id)">
                     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
                 </button>
             </div>
@@ -1089,7 +1161,7 @@
                     <select id="quickFolderSelect" class="input" onchange="document.getElementById('uploadFolderId').value = this.value"></select>
                 </div>
                 <div class="drop-zone" id="dropZone" onclick="document.getElementById('uploadFile').click()">
-                    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <svg width="28" height="28" fill="none" stroke="var(--accent)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                     <p>Click to browse or drag & drop a file here</p>
                     <div id="chosenFileName" class="file-chosen"></div>
                     <input type="file" id="uploadFile" style="display:none" onchange="updateChosenFile()">
@@ -1441,9 +1513,9 @@
                 <div class="stats-grid">
                     <div class="stat-card"><div class="stat-label">Total Folders</div><div class="stat-value">${folders.length}</div></div>
                     <div class="stat-card"><div class="stat-label">Total Documents</div><div class="stat-value">${totalFiles}</div></div>
-                    <div class="stat-card"><div class="stat-label">Directory Status</div><div class="stat-value" style="color:var(--success);font-size:1.15rem;margin-top:6px;">Active</div></div>
+                    <div class="stat-card"><div class="stat-label">Directory Status</div><div class="pill-success">● Active</div></div>
                 </div>
-                <h3 style="font-size:0.95rem;margin-bottom:14px;color:var(--text-secondary);">User Folders</h3>
+                <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;color:var(--text-secondary);">User Folders</h3>
                 <div class="folder-cards-grid">${folderCardsHtml}</div>
             `;
         }
