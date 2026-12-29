@@ -11,6 +11,6 @@ images:
   - name: benibabu/edms-backend
     digest: sha256:5fe1fe7e37cb697eec130fdab67071eb0f28dc9530323d47e0b89bdd138b14cf
   - name: benibabu/edms-frontend
-    digest: sha256:189df3b8081c8787356e7e9f21e075d7fb6d05ff14e5dbd37394df79c4084588
+    digest: sha256:41dbb9da4708291f93fda2baf618293899c5592fce1b1cd5df48bc88ed35b3d3
   - name: postgres
     digest: sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
